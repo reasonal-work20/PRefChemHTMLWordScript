@@ -9,8 +9,7 @@
 </head>
 <body>
   <h2>Opening your document in Microsoft Word...</h2>
-  <p>You can close this browser tab once Word launches.</p>
-
+  <p>Please wait a few seconds...</p>
   <script>
     const params = new URLSearchParams(window.location.search);
     const fileUrl = params.get('file');
@@ -20,15 +19,16 @@
       // 1. Trigger the Word desktop protocol
       window.location.href = "ms-word:ofe|u|" + fileUrl;
 
-      // 2. Wait 2.5 seconds for the protocol prompt to fire, then try closing
+      // 2. Wait 5 seconds for the protocol prompt to fire, then try closing
       setTimeout(() => {
-        window.open('', '_self', ''); // Workaround for certain Chromium versions
-        window.close();
-
-        // 3. Fallback message if the browser blocks auto-closing
-        document.querySelector('h2').textContent = "Microsoft Word launched!";
-        document.querySelector('p').textContent = "Your browser prevented auto-closing. You may safely close this tab.";
-      }, 2500);
+        if (history.length > 1) {
+          history.back();   // same tab: return to Approvals
+        } else {
+          window.close();   // new tab (middle click): try to close it
+          document.querySelector('h2').textContent = "Microsoft Word launched!";
+          document.querySelector('p').textContent = "You may close this tab.";
+        }
+      }, 5000);
     } else {
       document.body.innerHTML = "<h2>Invalid or unauthorized document link.</h2>";
     }
